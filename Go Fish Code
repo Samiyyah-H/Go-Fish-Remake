@@ -1,0 +1,197 @@
+#include <iostream>
+#include <stack>
+#include <vector>
+#include <algorithm>
+#include <ctime>
+
+using namespace std;
+
+class GameOfFish {
+private:
+    stack<int> deck;
+    vector<int> player1;
+    vector<int> player2;
+    vector<int> player3;
+    vector<int> player1_books;
+    vector<int> player2_books;
+    vector<int> player3_books;
+
+    int num_of_matches(int card, vector<int>& player) {
+        int count = 0;
+        vector<int> player_hand;
+        for (int i = 0; i < player.size(); i++) {
+            if (player[i] == card) {
+                count++;
+            }
+            player_hand.push_back(player[i]);
+        }
+        player = player_hand;
+        return count;
+    }
+
+public:
+    GameOfFish() {
+        // The game needs 52 cards
+        for (int i = 1; i <= 52; i++) {
+            deck.push(i % 13 + 1);
+        }
+
+        // This randomizes the order of the deck
+        srand(time(NULL));
+        vector<int> deck_hand(deck.size());
+        int i = 0;
+        while (!deck.empty()) {
+            deck_hand[i++] = deck.top();
+            deck.pop();
+        }
+        random_shuffle(deck_hand.begin(), deck_hand.end());
+        for (int card : deck_hand) {
+            deck.push(card);
+        }
+    }
+
+    void play() {
+        // Each Player needs 7 cards
+        for (int i = 0; i < 7; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (j == 0) {
+                    player1.push_back(deck.top());
+                } else if (j == 1) {
+                    player2.push_back(deck.top());
+                } else {
+                    player3.push_back(deck.top());
+                }
+                deck.pop();
+            }
+        }
+
+        while (!deck.empty()) {
+            // player 1's turn
+            if (!player1.empty()) {
+                int card = player1.back();
+                player1.pop_back();
+                int matches = num_of_matches(card, player2);
+                if (matches > 0) {
+                    for (int i = 0; i < matches; i++) {
+                        player1_books.push_back(card);
+                        player2.pop_back();
+                    }
+                  cout << "====================================" << endl;
+                    cout << "Player 1 has " << card << " books" << endl;
+                  cout << "====================================" << endl;  
+                  continue; // Skip player 2
+                } else {
+                    matches = num_of_matches(card, player3);
+                    if (matches > 0) {
+                        for (int i = 0; i < matches; i++) {
+                            player1_books.push_back(card);
+                            player3.pop_back();
+                        }
+                      cout << "====================================" << endl;
+                        cout << "Player 1 has " << card << " books" << endl;
+                      cout << "====================================" << endl;  
+                      continue; // Skip player 3
+                    } else {
+                        player1.push_back(deck.top());
+                        deck.pop();
+                    }
+                }
+            }
+            // player 2's turn
+            if (!player2.empty()) {
+                int card = player2.back();
+                player2.pop_back();
+                int matches = num_of_matches(card, player1);
+                if (matches > 0) {
+                    for (int i = 0; i < matches; i++) {
+                        player2_books.push_back(card);
+                        player1.pop_back();
+                    }
+                  cout << "====================================" << endl;
+                    cout << "Player 2 has " << card << " books" << endl;
+                    cout << "====================================" << endl;
+                  continue; // Skip player 1
+                } else {
+                    matches = num_of_matches(card, player3);
+                    if (matches > 0) {
+                        for (int i = 0; i < matches; i++) {
+                            player2_books.push_back(card);
+                            player3.pop_back();
+                        }
+                      cout << "====================================" << endl;
+                        cout << "Player 2 has " << card << " books" << endl;
+                      cout << "====================================" << endl;  
+                      continue; // Skip player 3
+                    } else {
+                        player2.push_back(deck.top());
+                        deck.pop();
+                    }
+                }
+            }
+            // player 3's turn
+            if (!player3.empty()) {
+                int card = player3.back();
+                player3.pop_back();
+                int matches = num_of_matches(card, player1);
+                if (matches > 0) {
+                    for (int i = 0; i < matches; i++) {
+                        player3_books.push_back(card);
+                        player1.pop_back();
+                    }
+                  cout << "====================================" << endl;
+                    cout << "Player 3 has " << card << " books" << endl;
+                    continue; // Skip player 1
+                } else {
+                    matches = num_of_matches(card, player2);
+                    if (matches > 0) {
+                        for (int i = 0; i < matches; i++) {
+                            player3_books.push_back(card);
+                            player2.pop_back();
+                        }
+                        cout << "Player 3 has " << card << " books" << endl;
+                      cout << "====================================" << endl;
+                        continue; // Skip player 2
+                    } else {
+                        player3.push_back(deck.top());
+                        deck.pop();
+                    }
+                }
+            }
+        }
+
+        // Calculate scores
+   
+      int player1_score = player1_books.size();
+int player2_score = player2_books.size();
+int player3_score = player3_books.size();
+
+// Determine winner
+if (player1_score > player2_score && player1_score > player3_score) {
+    cout << "==============================" << endl;
+    cout << "    Player 1 wins" << endl;
+    cout << "    Books: " << player1_score << endl;
+    cout << "==============================" << endl;
+} else if (player2_score > player1_score && player2_score > player3_score) {
+    cout << "==============================" << endl;
+    cout << "    Player 2 wins" << endl;
+    cout << "    Books: " << player2_score << endl;
+    cout << "==============================" << endl;
+} else if (player3_score > player1_score && player3_score > player2_score) {
+    cout << "==============================" << endl;
+    cout << "    Player 3 wins" << endl;
+    cout << "    Books: " << player3_score << endl;
+    cout << "==============================" << endl;
+} else {
+    cout << "==============================" << endl;
+    cout << "    Tie!" << endl;
+    cout << "    Books: " << player1_score << endl;
+    cout << "==============================" << endl;
+}
+}
+};
+
+int main() {
+    GameOfFish game;
+    game.play();
+    return 0;
+}
